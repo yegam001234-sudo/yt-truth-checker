@@ -1,0 +1,3 @@
+# 구글 애드센스 승인 후 발급받는 퍼블리셔 ID로 교체하세요.
+# 예: google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
+google.com, pub-REPLACE-WITH-YOUR-PUBLISHER-ID, DIRECT, f08c47fec0942fa0
