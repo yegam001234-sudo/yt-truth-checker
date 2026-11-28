@@ -1,0 +1,16 @@
+{
+  "name": "전기기사 필기 공식노트",
+  "short_name": "전기기사",
+  "description": "전기기사 필기 5과목 핵심 공식 노트, 암기카드, OX 문제",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#c26a2e",
+  "lang": "ko",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
