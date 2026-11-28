@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#c26a2e">
+<title>전기기사 공식노트</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool, calm and dense
+   IDEA a pocket formula notebook; the five subjects are the five KEC wire colours (갈·흑·회·청·녹황)
+   PICTURE five thick cables whose copper core fills as formulas are memorised
+   COLOUR white ground, near-black ink, KEC wire colours as subject colours, copper #c26a2e as the sharp accent
+   TYPE IBM Plex Sans KR 700 + Noto Sans KR, STIX Two for formulas
+   LAYOUT title + D-day across the top, cable progress full width beneath, then sticky subject bar and card grid; phone stacks in the same order */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121416);--ink:light-dark(#15171a,#eceef0);--mute:light-dark(#5b626b,#a3aab3);--line:light-dark(#e2e5e9,#2b3036);--panel:light-dark(#f5f6f8,#1b1e22);--cu:light-dark(#c26a2e,#e08a4c);--cu2:light-dark(#fbeee4,#3a2618);--w0:#8a4b25;--w1:light-dark(#1d1e20,#0a0a0b);--w2:#8b9097;--w3:#1f5fbf;--w4:repeating-linear-gradient(115deg,#2e9e4a 0 14px,#f0cf1c 14px 28px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.top{padding-block:28px 8px;display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between}
+h1{font:700 clamp(32px,5vw,46px)/1.05 "IBM Plex Sans KR",sans-serif;letter-spacing:-.02em;margin:0}
+.sub{color:var(--mute);margin:8px 0 0;font-size:15px}
+.dday{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.dday b{font:700 28px/1 "IBM Plex Sans KR",sans-serif;color:var(--cu);white-space:nowrap}
+.dday label{font-size:13px;color:var(--mute);display:grid;gap:2px}
+.dday input{font-size:16px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--bg)}
+.cables{padding-block:18px 20px;display:grid;gap:10px}
+.cab{display:grid;grid-template-columns:minmax(8.5em,13em) minmax(0,1fr) 4.5em;align-items:center;gap:14px;background:none;border:0;padding:4px 0;text-align:left;border-radius:10px}
+.cab:hover .ins{filter:brightness(1.08)}
+.cab.on .nm{color:var(--cu)}
+.nm{font-weight:700;font-size:15px;line-height:1.25}
+.nm small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.wire{position:relative;height:26px;border-radius:13px;background:var(--panel);border:1px solid var(--line);overflow:hidden}
+.ins{position:absolute;inset:0;border-radius:13px;background:var(--wc);opacity:.95}
+.ins::after{content:"";position:absolute;inset:3px 10px auto;height:5px;border-radius:3px;background:rgba(255,255,255,.28)}
+.core{position:absolute;left:0;top:7px;bottom:7px;border-radius:0 6px 6px 0;background:linear-gradient(#f1b07c,#c26a2e 55%,#8d4515);transition:width .5s ease;box-shadow:0 0 0 2px rgba(0,0,0,.18)}
+.pct{font:700 15px "IBM Plex Sans KR",sans-serif;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-block:1px solid var(--line);padding-block:10px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1 1 420px}
+.chip{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 13px;font-size:14px;display:flex;align-items:center;gap:7px;min-height:40px}
+.chip i{width:12px;height:12px;border-radius:50%;background:var(--wc);flex:none}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tools{display:flex;gap:8px;flex:1 1 300px}
+.tools input{flex:1;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg);font-size:16px;min-height:42px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex:none}
+.seg button{border:0;background:var(--bg);padding:8px 12px;font-size:14px;min-height:42px;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--cu);color:#fff}
+.opts{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mute);font-size:14px;padding-top:14px;align-items:center}
+.opts label{display:flex;gap:6px;align-items:center}
+.opts input{width:18px;height:18px;accent-color:var(--cu)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px;padding-block:14px 40px}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px 18px 12px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.card.known{background:var(--panel)}
+.meta{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+.meta i{width:10px;height:10px;border-radius:50%;background:var(--wc)}
+.hot{margin-left:auto;color:var(--cu);font-weight:700}
+.card h3{margin:0;font:700 18px/1.3 "IBM Plex Sans KR",sans-serif;letter-spacing:-.01em}
+.f{font:500 19px/1.7 "STIX Two Text","Noto Sans KR",serif;background:var(--panel);border-radius:10px;padding:10px 12px;overflow-x:auto;overflow-wrap:anywhere}
+.card.known .f{background:var(--bg)}
+.f em{font-style:italic}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.25;margin:0 .15em;font-size:.92em}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .2em 1px}
+.fr>span:last-child{padding:1px .2em 0}
+.rt{border-top:1.5px solid currentColor;padding:0 .1em;margin-left:1px}
+.d{margin:0;font-size:15px;line-height:1.6}
+.tip{margin:0;font-size:14px;background:var(--cu2);border-radius:8px;padding:6px 10px}
+.tip b{color:var(--cu)}
+.act{display:flex;gap:8px;margin-top:auto;padding-top:4px}
+.act button{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 12px;font-size:14px;min-height:38px}
+.act .k[aria-pressed=true]{background:var(--cu);border-color:var(--cu);color:#fff}
+.act .s[aria-pressed=true]{color:var(--cu);border-color:var(--cu)}
+.empty{grid-column:1/-1;text-align:center;color:var(--mute);padding:48px 0}
+.quiz{padding-block:22px 48px;display:grid;justify-items:center;gap:16px}
+.qc{width:min(100%,680px);min-height:360px;border:1px solid var(--line);border-radius:20px;padding:24px clamp(18px,4vw,36px);display:flex;flex-direction:column;gap:14px;background:var(--bg);box-shadow:0 1px 0 var(--line)}
+.qc .meta{font-size:14px}
+.qc h2{margin:0;font:700 clamp(24px,4vw,32px)/1.2 "IBM Plex Sans KR",sans-serif;letter-spacing:-.02em}
+.qc .f{font-size:clamp(19px,3vw,24px);padding:16px}
+.cover{flex:1;display:grid;place-items:center;border:2px dashed var(--line);border-radius:14px;color:var(--mute);font-size:15px;min-height:140px;background:none;width:100%}
+.qbtn{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(100%,680px)}
+.qbtn button{min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-weight:700;font-size:16px}
+.qbtn .yes{background:var(--cu);border-color:var(--cu);color:#fff}
+.qprog{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}
+.info{border-top:1px solid var(--line);padding-block:28px 40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px 32px;font-size:15px}
+.info h4{margin:0 0 6px;font:700 16px "IBM Plex Sans KR",sans-serif}
+.info p,.info ul{margin:0;color:var(--mute)}
+.info ul{padding-left:18px}
+.small{font-size:13px;color:var(--mute)}
+@media(max-width:600px){.cab{grid-template-columns:7.2em minmax(0,1fr) 3.4em;gap:10px}.nm small{display:none}.wire{height:22px}.core{top:6px;bottom:6px}.top{padding-block:20px 4px}.dday b{font-size:24px}}
+@media(prefers-reduced-motion:reduce){.core{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="band"><div class="wrap top">
+  <div>
+    <h1>전기기사 필기<br>공식노트</h1>
+    <p class="sub">5과목 핵심 공식과 출제 포인트. 카드를 외우면 전선 속 구리가 채워집니다.</p>
+  </div>
+  <div class="dday">
+    <b id="dd">D-?</b>
+    <label for="exam">시험일<input type="date" id="exam"></label>
+  </div>
+</div>
+<div class="wrap cables" id="cables"></div>
+</header>
+
+<nav class="band bar"><div class="wrap">
+  <div class="chips" id="chips"></div>
+  <div class="tools">
+    <input id="q" type="search" placeholder="공식 검색 (예: 슬립, 이도, 루스)" autocomplete="off">
+    <div class="seg" role="group" aria-label="보기 방식">
+      <button id="mNote" aria-pressed="true">노트</button>
+      <button id="mQuiz" aria-pressed="false">암기카드</button>
+    </div>
+  </div>
+</div></nav>
+
+<main class="band"><div class="wrap">
+  <div class="opts">
+    <label><input type="checkbox" id="oStar"> 즐겨찾기만</label>
+    <label><input type="checkbox" id="oUnk"> 못 외운 것만</label>
+    <label><input type="checkbox" id="oHot"> 빈출만</label>
+    <span id="cnt"></span>
+  </div>
+  <section id="note" class="grid"></section>
+  <section id="quiz" class="quiz" hidden></section>
+</div></main>
+
+<footer class="band"><div class="wrap info">
+  <div><h4>필기 합격 기준</h4><p>과목당 20문항, 총 100문항(CBT). 과목별 40점 이상이면서 전 과목 평균 60점 이상이면 합격입니다. 한 과목이라도 40점 미만이면 과락.</p></div>
+  <div><h4>과목 전략</h4><ul><li>전기설비기술기준(KEC): 숫자 암기형이라 점수 올리기 가장 쉬움</li><li>회로·제어: 계산 문제 비중이 커서 공식 + 반복 풀이</li><li>전기자기학: 과락 1순위, 개념 위주로 최소 40점 확보</li></ul></div>
+  <div><h4>사용법</h4><p>노트에서 읽고, 암기카드로 가리고 떠올려 보세요. "알아요"를 누르면 외운 카드로 표시되고, 기록은 이 브라우저에 저장됩니다.</p><p class="small" style="margin-top:8px">규정 수치는 KEC(한국전기설비규정) 기준 요약입니다. 개정 사항은 최신 규정집으로 확인하세요.</p></div>
+</div></footer>
+
+<script>
+{
+const S=[
+ {n:'전기자기학',e:'L1 갈색',c:'var(--w0)'},
+ {n:'전력공학',e:'L2 흑색',c:'var(--w1)'},
+ {n:'전기기기',e:'L3 회색',c:'var(--w2)'},
+ {n:'회로이론·제어공학',e:'N 청색',c:'var(--w3)'},
+ {n:'전기설비기술기준',e:'PE 녹색-노란색',c:'var(--w4)'}
+];
+const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const rt=x=>`√<span class="rt">${x}</span>`;
+// [subject, title, formula, description, tip, hot(1-3)]
+const RAW=[
+// 0 전기자기학
+[0,'쿨롱의 법칙',`F = ${fr('Q₁Q₂','4πε₀r²')} = 9×10⁹ ${fr('Q₁Q₂','r²')} [N]`,'두 점전하 사이의 힘. 같은 부호는 반발, 다른 부호는 흡인. 거리의 제곱에 반비례.','1/(4πε₀) = 9×10⁹ 는 무조건 외우기',3],
+[0,'점전하의 전계와 전위',`E = ${fr('Q','4πε₀r²')} [V/m] , V = ${fr('Q','4πε₀r')} [V]`,'전계는 r²에, 전위는 r에 반비례. E = −grad V 관계.','전계 = 힘/전하, 전위 = 전계 × 거리',3],
+[0,'선전하·면전하의 전계',`직선 E = ${fr('λ','2πε₀r')} , 무한평면 E = ${fr('σ','2ε₀')} , 도체표면 E = ${fr('σ','ε₀')}`,'무한장 직선은 r에 반비례, 무한평면은 거리와 무관. 도체 표면은 평면의 2배.','점 r², 선 r, 면 무관',3],
+[0,'가우스 법칙',`∮ E·dS = ${fr('Q','ε₀')} , div D = ρ`,'폐곡면을 지나는 전기력선 수는 내부 전하의 1/ε₀배. 전속선 수는 Q개.','',2],
+[0,'평행판 콘덴서',`C = ${fr('εS','d')} [F] , W = ½CV² = ${fr('Q²','2C')} [J]`,'면적에 비례, 간격에 반비례. 유전체를 넣으면 εs배.','',3],
+[0,'정전 에너지 밀도와 흡인력',`w = ½εE² = ${fr('D²','2ε')} [J/m³] , f = ${fr('D²','2ε₀')} [N/m²]`,'단위체적당 에너지와 도체 표면의 단위면적당 정전흡인력은 같은 식.','에너지 밀도 = 단위면적당 힘',2],
+[0,'구도체 정전용량',`고립 구 C = 4πε₀a , 동심구 C = ${fr('4πε','<span>1/a − 1/b</span>')}`,'반지름 a인 고립 도체구, 내구 a·외구 b 동심구.','',2],
+[0,'유전체 경계조건',`E₁sinθ₁ = E₂sinθ₂ , D₁cosθ₁ = D₂cosθ₂ , ${fr('tanθ₁','tanθ₂')} = ${fr('ε₁','ε₂')}`,'전계는 접선성분, 전속밀도는 법선성분이 연속. 전속은 유전율 큰 쪽으로 모인다.','ε 큰 쪽이 각도도 큼',3],
+[0,'분극의 세기',`P = D − ε₀E = ε₀(εs − 1)E [C/m²]`,'유전체 표면에 나타나는 분극전하밀도와 같다. 진공이면 εs=1 → P=0.','',2],
+[0,'전기영상법',`접지 무한평면: F = −${fr('Q²','16πε₀d²')} [N]`,'평면에서 d 떨어진 점전하 → 반대편 d에 −Q 영상전하. 항상 흡인력.','거리 2d → 4πε₀(2d)² = 16πε₀d²',2],
+[0,'전류에 의한 자계',`직선 H = ${fr('I','2πr')} , 원형중심 H = ${fr('NI','2a')} , 솔레노이드 H = n₀I , 환상 H = ${fr('NI','2πr')}`,'무한장 솔레노이드 내부는 균일(n₀: 단위길이당 권수), 외부는 0. 환상 솔레노이드도 외부 0.','유한 직선은 H = I(cosθ₁+cosθ₂)/(4πr)',3],
+[0,'앙페르·비오-사바르',`∮ H·dl = I , rot H = J , dH = ${fr('I dl sinθ','4πr²')}`,'주회적분 법칙은 대칭 구조, 비오-사바르는 미소전류 요소 계산.','',2],
+[0,'전자력(플레밍 왼손)',`F = BIl sinθ [N] , 평행도선 F = ${fr('2I₁I₂','r')}×10⁻⁷ [N/m]`,'왼손: 엄지 힘, 검지 자계, 중지 전류. 평행도선은 같은 방향 전류면 흡인.','"FBI" 순서 = 엄지·검지·중지',3],
+[0,'로렌츠 힘',`F = q(E + v×B) , 원운동 반지름 r = ${fr('mv','qB')}`,'자계에 수직 입사한 전하는 원운동. 주기 T = 2πm/(qB)로 속도와 무관.','',2],
+[0,'패러데이·렌츠 법칙',`e = −N ${fr('dΦ','dt')} [V] , 운동도체 e = vBl sinθ`,'유기기전력은 쇄교자속의 변화를 방해하는 방향(−부호). 운동도체는 플레밍 오른손.','발전기는 오른손, 전동기는 왼손',3],
+[0,'인덕턴스',`L = ${fr('NΦ','I')} = ${fr('μSN²','l')} , W = ½LI² , M = k${rt('L₁L₂')}`,'합성 L = L₁ + L₂ ± 2M (가동 +, 차동 −). 이상결합 k = 1.','',3],
+[0,'자기회로',`Φ = ${fr('NI','R<sub>m</sub>')} , R<sub>m</sub> = ${fr('l','μS')} [AT/Wb]`,'전기회로의 옴의 법칙과 대응: 기자력 NI ↔ 기전력, 자기저항 ↔ 저항.','',2],
+[0,'맥스웰 방정식',`rot E = −${fr('∂B','∂t')} , rot H = J + ${fr('∂D','∂t')} , div D = ρ , div B = 0`,'패러데이, 앙페르(변위전류 포함), 가우스, 자극 단독 불가.','div B = 0 → N극만 따로 존재 불가',3],
+[0,'변위전류',`J<sub>d</sub> = ${fr('∂D','∂t')} = jωεE [A/m²]`,'유전체 안에서 전속밀도 변화로 흐르는 전류. 자계를 만든다.','',2],
+[0,'전자파',`η = ${rt('μ/ε')} = 377${rt('μr/εr')} [Ω] , v = ${fr('3×10⁸',rt('μrεr'))} [m/s]`,'진공의 고유임피던스 377Ω(=120π). E와 H는 동상, 서로 수직.','',3],
+[0,'포인팅 벡터',`P = E × H = EH [W/m²]`,'단위면적당 전력 흐름. 방향은 전자파 진행 방향.','',2],
+[0,'표피효과',`δ = ${rt('2/(ωμσ)')} = ${fr('1',rt('πfμσ'))} [m]`,'주파수, 도전율, 투자율이 클수록 침투깊이가 얕아져 표피효과가 커진다.','f↑ σ↑ μ↑ → δ↓',2],
+[0,'저항과 정전용량',`R = ρ${fr('l','S')} , RC = ρε`,'같은 전극 구조에서 저항과 정전용량의 곱은 ρε로 일정.','누설전류 I = V/R = CV/(ρε)',2],
+// 1 전력공학
+[1,'송전전력',`P = ${fr('V<sub>s</sub>V<sub>r</sub>','X')} sinδ [MW]`,'송·수전단 전압과 상차각 δ로 결정. 최대는 δ = 90°.','',3],
+[1,'전압강하',`e = √3 I (R cosθ + X sinθ) = ${fr('P','V<sub>r</sub>')}(R + X tanθ)`,'3상 선간 기준. 전압강하율 = (Vs−Vr)/Vr × 100.','',3],
+[1,'전력손실과 전압',`P<sub>ℓ</sub> = ${fr('P²R','V²cos²θ')}`,'전압을 n배 올리면 손실·전압강하율은 1/n², 같은 손실이면 공급전력 n²배.','"전압 n배 → 손실 1/n²"',3],
+[1,'경제적 송전전압 (스틸식)',`V = 5.5${rt('0.6ℓ + P/100')} [kV]`,'ℓ: 송전거리[km], P: 송전전력[kW].','',2],
+[1,'선로정수',`L = 0.05 + 0.4605 log₁₀${fr('D','r')} [mH/km] , C = ${fr('0.02413','log₁₀(D/r)')} [μF/km]`,'등가선간거리 D = ∛(D₁D₂D₃). 수평 일직선 배치는 D = ∛2 · D.','',3],
+[1,'이도와 전선 실제길이',`D = ${fr('WS²','8T')} [m] , L = S + ${fr('8D²','3S')} [m]`,'W: 단위길이 하중, S: 경간, T: 수평장력(= 인장하중/안전율).','이도는 경간 제곱에 비례',3],
+[1,'특성임피던스·전파정수',`Z₀ = ${rt('Z/Y')} ≈ ${rt('L/C')} = 138 log₁₀${fr('D','r')} [Ω] , γ = ${rt('ZY')}`,'장거리 선로는 분포정수 회로. 무손실이면 전파속도 v = 1/√(LC).','',2],
+[1,'페란티 현상',`무부하·경부하 시 V<sub>r</sub> > V<sub>s</sub>`,'원인: 선로 정전용량에 의한 진상 충전전류. 대책: 분로리액터 설치.','',3],
+[1,'코로나',`E₀ = 24.3 m₀ m₁ δ d log₁₀${fr('D','r')} [kV]`,'임계전압이 높을수록 코로나가 잘 안 생긴다. 방지: 복도체, 굵은 전선. 영향: 전력손실, 통신선 유도, 전선 부식(질산).','δ: 상대공기밀도 → 기압↑ 온도↓ 이면 E₀↑',3],
+[1,'복도체 효과',`L↓ , C↑ , 코로나 임계전압↑ , 송전용량↑`,'단점: 소도체 간 흡인 충돌 → 스페이서 설치. 페란티 현상 우려.','',2],
+[1,'중성점 접지방식',`소호리액터: ωL = ${fr('1','3ωC<sub>s</sub>')}`,'직접접지: 지락전류 최대, 이상전압 최저, 통신유도 최대, 단절연 가능. 소호리액터: 지락전류 최소, 병렬공진.','유도장해 순서: 직접 > 저항 > 비접지 > 소호',3],
+[1,'1선 지락전류 (대칭좌표)',`I<sub>g</sub> = 3I₀ = ${fr('3E<sub>a</sub>','Z₀ + Z₁ + Z₂')}`,'1선 지락: 영상·정상·역상 모두 존재. 선간단락: 정상·역상. 3상단락: 정상분만.','',3],
+[1,'%임피던스와 단락',`%Z = ${fr('PZ','10V²')} , I<sub>s</sub> = ${fr('100','%Z')} I<sub>n</sub> , P<sub>s</sub> = ${fr('100','%Z')} P<sub>n</sub>`,'P [kVA], V [kV], Z [Ω]. 기준용량을 통일한 뒤 합성한다.','',3],
+[1,'역률개선 콘덴서',`Q<sub>c</sub> = P(tanθ₁ − tanθ₂) [kVA]`,'역률 개선 효과: 전력손실 감소, 전압강하 감소, 설비용량 여유, 전기요금 절감.','',3],
+[1,'수용률·부등률·부하율',`수용률 = ${fr('최대수용전력','설비용량')} , 부등률 = ${fr('개별 최대합','합성 최대')} , 부하율 = ${fr('평균전력','최대전력')}`,'부등률은 항상 1 이상. 변압기 용량 = 설비용량 × 수용률 / (부등률 × 역률).','',3],
+[1,'배전방식 비교',`1선당 전력비 — 단상2선 1 : 단상3선 1.33 : 3상3선 1.15 : 3상4선 1.5`,'같은 전력·손실·거리에서 전선 중량비: 단상3선 37.5%, 3상3선 75%, 3상4선 33.3% (단상2선 기준).','',2],
+[1,'진행파 반사·투과',`β = ${fr('Z₂ − Z₁','Z₂ + Z₁')} , γ = ${fr('2Z₂','Z₁ + Z₂')}`,'Z₁ = Z₂ 이면 무반사. 선로 끝 개방(Z₂ = ∞) 시 전압 2배.','',2],
+[1,'차단기 소호매질',`OCB 절연유 · ABB 압축공기 · GCB SF₆ · VCB 진공 · MBCB 전자력 · ACB 대기`,'SF₆: 무색·무취·무독, 절연내력 공기의 2~3배, 소호능력 약 100배.','',2],
+[1,'보호계전기',`비율차동 → 변압기 내부고장 , 거리 → 송전선 , 부흐홀츠 → 변압기 본체`,'과전류(OCR), 과전압(OVR), 부족전압(UVR), 지락(GR), 선택지락(SGR, 다회선).','',2],
+[1,'직렬리액터',`ωL = ${fr('1','25ωC')} → 이론상 콘덴서 용량의 4% (실제 5~6%)`,'제5고조파 제거 목적. 콘덴서에는 방전코일도 함께 설치.','',2],
+[1,'수력·화력 발전',`수력 P = 9.8QHη [kW] , 화력 η = ${fr('860W','mH')} × 100 [%]`,'Q [m³/s], H [m]. 화력: W [kWh], m [kg], H [kcal/kg]. 랭킨 사이클: 급수펌프 → 보일러 → 과열기 → 터빈 → 복수기.','',2],
+[1,'원자로 구성',`감속재: 경수·중수·흑연·베릴륨 , 제어재: 카드뮴·붕소·하프늄`,'냉각재: 경수, 중수, CO₂, 액체나트륨. 반사체는 중성자 누설 방지.','',1],
+[1,'연가',`3구간마다 전선 위치를 바꿈`,'목적: 선로정수 평형, 통신선 유도장해 감소, 직렬공진 방지.','',2],
+// 2 전기기기
+[2,'직류기 유기기전력',`E = ${fr('pZΦN','60a')} [V]`,'p 극수, Z 총 도체수, a 병렬회로수. 중권 a = p, 파권 a = 2.','중권: 저전압 대전류, 파권: 고전압 소전류',3],
+[2,'토크',`T = ${fr('pZΦI<sub>a</sub>','2πa')} = 9.55${fr('P','N')} [N·m] = 0.975${fr('P','N')} [kg·m]`,'P [W], N [rpm]. 직류·유도·동기기 공통으로 T = 9.55 P/N.','',3],
+[2,'직류전동기 속도',`N = K${fr('V − I<sub>a</sub>R<sub>a</sub>','Φ')}`,'속도제어: 계자제어(정출력), 저항제어, 전압제어(워드레오너드·일그너, 정토크).','',3],
+[2,'직권 전동기',`T ∝ I<sub>a</sub>² ∝ ${fr('1','N²')}`,'기동토크가 커서 전차·크레인용. 무부하 시 위험속도 → 벨트 운전 금지.','',2],
+[2,'전기자 반작용',`대책: 보상권선(가장 효과적) , 보극`,'주자속 감소, 중성축 이동(발전기는 회전 방향, 전동기는 반대 방향), 정류 불량.','',2],
+[2,'변압기 권수비',`a = ${fr('N₁','N₂')} = ${fr('V₁','V₂')} = ${fr('I₂','I₁')} = ${rt('Z₁/Z₂')}`,'임피던스는 권수비의 제곱배로 환산된다.','',3],
+[2,'변압기 유기기전력',`E = 4.44 f N Φ<sub>m</sub> [V]`,'전압 일정 시 주파수가 오르면 자속·철손 감소, 여자전류 감소.','',3],
+[2,'전압변동률',`ε = p cosθ + q sinθ [%] , ε<sub>max</sub> = ${rt('p² + q²')}`,'p: %저항강하, q: %리액턴스강하. 진상 부하면 −q sinθ.','',3],
+[2,'변압기 최대효율',`철손 = 동손 , m = ${rt('P<sub>i</sub>/P<sub>c</sub>')}`,'m: 최대효율이 되는 부하율. 전일효율은 하루 동안 출력량/입력량.','',3],
+[2,'변압기 병렬운전',`극성·권수비·%Z·R/X비 같을 것 (3상은 상회전·위상변위도)`,'불가능 조합: Δ-Δ 와 Δ-Y, Y-Y 와 Δ-Y 처럼 Y나 Δ가 홀수 개인 조합.','',3],
+[2,'V결선',`출력 P<sub>V</sub> = √3 P₁ , 이용률 0.866 , 출력비 0.577`,'Δ결선 1대 고장 시 2대로 3상 공급.','이용률 √3/2, 출력비 1/√3',3],
+[2,'동기속도와 슬립',`N<sub>s</sub> = ${fr('120f','p')} [rpm] , s = ${fr('N<sub>s</sub> − N','N<sub>s</sub>')}`,'유도전동기 0 < s < 1, 발전기 s < 0, 제동기 1 < s < 2.','',3],
+[2,'유도전동기 전력 분배',`P₂ : P<sub>c2</sub> : P<sub>o</sub> = 1 : s : (1 − s) , η₂ = 1 − s`,'2차 입력의 s배가 2차 동손, 나머지가 기계적 출력.','',3],
+[2,'비례추이',`${fr('r₂','s')} 일정 → 토크 동일`,'권선형 유도전동기: 2차 저항을 키우면 같은 토크를 더 큰 슬립에서 낸다. 최대토크는 불변. 비례추이 불가: 출력, 2차 동손, 효율.','',3],
+[2,'유도전동기 기동법',`Y-Δ 기동: 기동전류·토크 ${fr('1','3')}`,'농형: 직입(5kW 이하), Y-Δ(5~15kW), 기동보상기, 리액터. 권선형: 2차 저항 기동.','',2],
+[2,'단락비',`K<sub>s</sub> = ${fr('I<sub>s</sub>','I<sub>n</sub>')} = ${fr('100','%Z<sub>s</sub>')}`,'단락비 큰 기계(철기계): 동기임피던스·전압변동률 작고 안정도 높음, 대신 크고 무겁고 효율 낮음.','',3],
+[2,'동기발전기 출력',`P = ${fr('EV','X<sub>s</sub>')} sinδ [W]`,'원통형은 δ = 90°에서 최대, 돌극형은 δ ≈ 60°에서 최대.','',2],
+[2,'동기발전기 병렬운전',`기전력의 크기·위상·주파수·파형 같을 것`,'크기 다름 → 무효순환전류, 위상 다름 → 유효순환전류(동기화전류), 주파수 다름 → 난조.','',3],
+[2,'동기기 전기자 반작용',`발전기: 동상 교차자화 · 지상 감자 · 진상 증자`,'동기전동기는 반대(지상 증자, 진상 감자).','',3],
+[2,'동기전동기 V곡선',`과여자 → 진상(콘덴서) , 부족여자 → 지상(리액터)`,'계자전류로 역률 조정 → 동기조상기. 난조 방지는 제동권선.','',2],
+[2,'권선계수',`k<sub>d</sub> = ${fr('sin(π/2m)','q sin(π/2mq)')} , k<sub>p</sub> = sin${fr('βπ','2')}`,'분포권·단절권은 고조파를 줄여 파형 개선. 단절권은 동량 절약.','',2],
+[2,'정류회로 평균전압',`단상반파 0.45E · 단상전파 0.9E · 3상반파 1.17E · 3상전파 1.35E`,'E: 교류 실효값. 맥동률: 121%, 48%, 17%, 4%.','',3],
+[2,'위상제어 정류',`단상전파(저항부하) E<sub>d</sub> = 0.9E ${fr('1 + cosα','2')}`,'유도성 부하(연속)면 E<sub>d</sub> = 0.9E cosα. 반파는 0.45E (1 + cosα)/2.','',2],
+// 3 회로·제어
+[3,'정현파의 값',`실효값 ${fr('V<sub>m</sub>','√2')} , 평균값 ${fr('2V<sub>m</sub>','π')}`,'파고율 = 최대/실효(정현파 1.414), 파형률 = 실효/평균(1.11). 구형파는 둘 다 1.','삼각파: 파고율 √3, 파형률 1.155',3],
+[3,'RLC 직렬 공진',`f₀ = ${fr('1','2π'+rt('LC'))} , Q = ${fr('1','R')}${rt('L/C')}`,'공진 시 임피던스 최소, 전류 최대. 병렬 공진은 임피던스 최대, Q = R√(C/L).','',3],
+[3,'교류 전력',`P = VI cosθ , Q = VI sinθ , P<sub>a</sub> = VI = ${rt('P² + Q²')}`,'복소전력 S = V̄I = P ± jQ (+ 용량성, − 유도성 관례 주의).','',3],
+[3,'최대전력 전달',`R<sub>L</sub> = R<sub>g</sub> → P<sub>max</sub> = ${fr('E²','4R')}`,'복소 임피던스면 Z<sub>L</sub> = Z<sub>g</sub>* (공액).','',3],
+[3,'회로망 정리',`중첩: 전압원 단락 · 전류원 개방`,'테브난(전압원 + 직렬 Z), 노튼(전류원 + 병렬 Z), 밀만 V = ΣY E / ΣY.','',2],
+[3,'Y·Δ 결선',`Y: V<sub>l</sub> = √3V<sub>p</sub>∠30° , Δ: I<sub>l</sub> = √3I<sub>p</sub>∠−30° , Z<sub>Y</sub> = ${fr('Z<sub>Δ</sub>','3')}`,'Δ → Y 변환하면 임피던스 1/3, 소비전력도 같은 전원에서 1/3.','',3],
+[3,'3상전력과 2전력계법',`P = √3V<sub>l</sub>I<sub>l</sub>cosθ , P = W₁ + W₂ , Q = √3(W₁ − W₂)`,'역률 cosθ = (W₁+W₂) / (2√(W₁² + W₂² − W₁W₂)). 한쪽이 0이면 역률 0.5.','',3],
+[3,'대칭좌표법',`V₀ = ${fr('V<sub>a</sub>+V<sub>b</sub>+V<sub>c</sub>','3')} , V₁ = ${fr('V<sub>a</sub>+aV<sub>b</sub>+a²V<sub>c</sub>','3')} , V₂ = ${fr('V<sub>a</sub>+a²V<sub>b</sub>+aV<sub>c</sub>','3')}`,'a = 1∠120°. 불평형률 = 역상분/정상분 × 100.','정상은 a 순서, 역상은 a² 먼저',3],
+[3,'비정현파',`V = ${rt('V₀² + V₁² + V₂² + ⋯')} , 왜형률 = ${fr(rt('V₂² + V₃² + ⋯'),'V₁')}`,'전력은 같은 차수끼리만 생긴다. 반파대칭이면 홀수파만.','',3],
+[3,'4단자 정수',`AD − BC = 1 , Z₀₁ = ${rt('AB/CD')} , Z₀₂ = ${rt('BD/AC')}`,'A·D 무차원, B 임피던스, C 어드미턴스. 대칭이면 A = D. 전달정수 θ = ln(√AD + √BC).','',3],
+[3,'분포정수 회로',`무손실 R = G = 0 , 무왜형 RC = LG`,'Z₀ = √(L/C), v = 1/√(LC). 무왜형 조건에서 감쇠정수 α = √(RG).','',2],
+[3,'과도현상',`RL: τ = ${fr('L','R')} , i = ${fr('E','R')}(1 − e<sup>−t/τ</sup>) , RC: τ = RC`,'RLC 직렬: R² < 4L/C 진동(부족제동), = 임계, > 비진동(과제동).','',3],
+[3,'라플라스 변환',`u(t) → ${fr('1','s')} , t → ${fr('1','s²')} , e<sup>−at</sup> → ${fr('1','s+a')} , sinωt → ${fr('ω','s²+ω²')} , cosωt → ${fr('s','s²+ω²')}`,'δ(t) → 1. 초기값 = lim(s→∞) sF(s), 최종값 = lim(s→0) sF(s).','',3],
+[3,'피드백 전달함수',`${fr('C(s)','R(s)')} = ${fr('G','1 + GH')}`,'메이슨: M = ΣG<sub>k</sub>Δ<sub>k</sub> / Δ, Δ = 1 − Σ루프이득 + Σ(비접촉 2루프곱) − ⋯','',3],
+[3,'2차 지연 시스템',`G = ${fr('ω<sub>n</sub>²','s² + 2ζω<sub>n</sub>s + ω<sub>n</sub>²')}`,'ζ < 1 부족제동, ζ = 1 임계, ζ > 1 과제동, ζ = 0 무한진동. 최대오버슈트 e^(−ζπ/√(1−ζ²)).','',3],
+[3,'정상편차',`K<sub>p</sub> = lim G , K<sub>v</sub> = lim sG , K<sub>a</sub> = lim s²G (s→0)`,'계단: e = 1/(1+Kp), 램프: 1/Kv, 포물선: 1/Ka. 형(type)이 높을수록 편차 작다.','0형 계단만, 1형 램프까지, 2형 포물선까지',3],
+[3,'루스-후르비츠 안정판별',`제1열 부호변화 횟수 = 우반평면 근의 수`,'특성방정식의 모든 계수가 같은 부호이고 빠짐이 없어야 안정 필요조건 충족.','',3],
+[3,'근궤적',`점근선 각 ${fr('(2k+1)π','P − Z')} , 교차점 ${fr('Σ극점 − Σ영점','P − Z')}`,'극점에서 출발해 영점에서 끝난다. 가지 수 = max(P, Z). 실수축 대칭.','',2],
+[3,'이득·위상 여유',`GM = 20 log ${fr('1','|GH|')} [dB] (위상 −180°)`,'위상여유는 |GH| = 1일 때 180°와의 차이. 둘 다 양수여야 안정.','',2],
+[3,'상태방정식',`특성방정식 |sI − A| = 0 , Φ(t) = ℒ⁻¹[(sI − A)⁻¹]`,'Φ(t): 상태천이행렬, Φ(0) = I.','',2],
+[3,'z변환',`u(t) → ${fr('z','z − 1')} , e<sup>−at</sup> → ${fr('z','z − e<sup>−aT</sup>')}`,'s평면 좌반면 ↔ z평면 단위원 내부. 단위원 안에 극이 있어야 안정.','',2],
+[3,'제어기 특성',`P 잔류편차 · I 편차 제거 · D 속응성·오버슈트 억제`,'PI = 지상보상(정상특성 개선), PD = 진상보상(과도특성 개선), PID 모두.','',2],
+[3,'불 대수',`${'('}A + B${')'}' = A'B' , A + AB = A , A + A'B = A + B`,'드모르간과 흡수법칙. 시퀀스 회로 간소화 문제에 자주 나온다.','',2],
+// 4 KEC
+[4,'전압의 구분',`저압: AC 1kV 이하 · DC 1.5kV 이하 , 고압: ~7kV , 특고압: 7kV 초과`,'고압은 교류 1kV, 직류 1.5kV를 초과하고 7kV 이하.','',3],
+[4,'전선 식별 색상',`L1 갈색 · L2 흑색 · L3 회색 · N 청색 · 보호도체 녹색-노란색`,'이 앱의 과목 색상도 이 순서입니다.','"갈흑회청 녹노"',3],
+[4,'계통접지 방식',`TN (TN-S, TN-C, TN-C-S) · TT · IT`,'첫 글자: 전원측 T 대지 직접접속, I 비접지/임피던스. 둘째: 노출도전부 T 대지 직접, N 전원 접지점 연결. S 분리, C 겸용(PEN).','',3],
+[4,'접지극·접지도체 시설',`접지극 지하 0.75m 이상 , 접지도체 지하 0.75m ~ 지표상 2m 몰드·관으로 보호`,'철주 옆 시설 시 철주 밑면에서 0.3m 이상 깊게 또는 금속체에서 1m 이상 떨어뜨림.','',3],
+[4,'접지도체 최소 굵기',`큰 고장전류 없음: 구리 6mm² , 철 50mm² / 피뢰 접속: 구리 16mm² , 철 50mm²`,'특고압·고압 설비용 접지도체 6mm² 이상, 중성점 접지용 16mm² 이상 연동선.','',2],
+[4,'보호도체 단면적',`S ≤ 16 → S , 16 < S ≤ 35 → 16 , S > 35 → S/2 [mm²]`,'선도체와 보호도체가 같은 재질일 때. S: 선도체 단면적.','',2],
+[4,'저압 절연저항',`SELV·PELV 250V 0.5MΩ , FELV·500V 이하 500V 1.0MΩ , 500V 초과 1,000V 1.0MΩ`,'DC 시험전압과 최소 절연저항. 측정 곤란 시 누설전류 1mA 이하.','',3],
+[4,'절연내력 시험전압',`7kV 이하 1.5배(최저 500V) · 7~25kV 다중접지 0.92배 · 7~60kV 1.25배(최저 10.5kV)`,'60kV 초과: 비접지 1.25배, 중성점 접지 1.1배(최저 75kV), 직접접지 0.72배, 170kV 초과 직접접지 0.64배. 연속 10분.','',3],
+[4,'변압기 중성점 접지저항',`R = ${fr('150','I')} [Ω] , 2초 이내 차단 ${fr('300','I')} , 1초 이내 ${fr('600','I')}`,'I: 고압·특고압측 1선 지락전류. 혼촉 시 저압측 전위 상승 억제 목적.','',3],
+[4,'가공전선 높이 (저·고압)',`도로 횡단 6m · 철도 6.5m · 횡단보도교 3.5m · 기타 5m`,'저압 절연전선·케이블은 횡단보도교 위 3m. 특고압 35kV 이하 기본 5m, 160kV 초과 시 10kV마다 0.12m 가산.','',3],
+[4,'가공전선 안전율',`경동선·내열동합금선 2.2 이상 , 기타 2.5 이상`,'지지물 기초 안전율 2 이상(이상 시 상정하중에 대한 철탑은 1.33).','',3],
+[4,'지지물 매설 깊이',`전장 15m 이하: 1/6 이상 , 15m 초과: 2.5m 이상`,'16m 초과 20m 이하 철근콘크리트주(설계하중 6.8kN 이하)는 2.8m 이상.','',2],
+[4,'표준 경간',`목주·A종 150m , B종 250m , 철탑 600m`,'고압 보안공사: 목주·A종 100m, B종 150m, 철탑 400m.','',2],
+[4,'지중전선로 매설 깊이',`차량 등 중량물 압력 우려: 1.0m 이상 , 기타: 0.6m 이상`,'직접매설식·관로식 공통 기준. 직접매설식은 트라프 등 견고한 보호.','',2],
+[4,'누전차단기',`인체감전보호용: 정격감도전류 30mA , 동작시간 0.03초 이하`,'50V를 넘는 금속제 외함 기계기구로 사람이 쉽게 접촉할 우려가 있는 곳에 설치.','',3],
+[4,'특별저압',`SELV·PELV: AC 50V , DC 120V 이하`,'SELV는 비접지, PELV는 접지 회로.','',2],
+[4,'저압 퓨즈 용단특성',`16A 미만~4A: 60분 1.5배 불용단 · 1.9배 용단 , 16~63A: 60분 1.25배 · 1.6배`,'4A 이하 1.5 / 2.1배. 63~160A 120분, 160~400A 180분, 400A 초과 240분 (1.25 / 1.6배).','',2],
+[4,'배선차단기 동작특성',`주택용 63A 이하: 60분 1.13배 불동작 · 1.45배 동작 , 산업용: 1.05배 · 1.3배`,'63A 초과는 120분 기준.','',2],
+[4,'수용가 전압강하',`저압 수전: 조명 3% · 기타 5% , 고압 이상 수전: 조명 6% · 기타 8%`,'배선 100m 초과분은 1m당 0.005% 가산, 가산분은 최대 0.5%.','',2],
+[4,'발전소 울타리·담',`높이 2m 이상 , 지표면과 하단 간격 0.15m 이하`,'충전부까지 거리 합계: 35kV 이하 5m, 160kV 이하 6m, 160kV 초과는 6m + 10kV마다 0.12m.','',2],
+[4,'고압·특고압 기계기구 높이',`고압: 지표상 4.5m (시가지 외 4m) , 특고압: 5m`,'울타리·담 등을 시설하면 높이 제한 없이 시설 가능.','',2]
+];
+const C=RAW.map((r,i)=>({id:i,s:r[0],t:r[1],f:r[2],d:r[3],m:r[4],h:r[5],txt:(r[1]+' '+r[3]+' '+r[4]+' '+r[2].replace(/<[^>]+>/g,'')).toLowerCase()}));
+
+const LS={get(k,d){try{const v=localStorage.getItem('eeq-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('eeq-'+k,JSON.stringify(v))}catch(e){}}};
+const st={sub:LS.get('sub',-1),mode:'note',q:'',star:false,unk:false,hot:false,known:new Set(LS.get('known',[])),fav:new Set(LS.get('fav',[])),deck:[],qi:0,open:false};
+const $=id=>document.getElementById(id);
+const save=()=>{LS.set('known',[...st.known]);LS.set('fav',[...st.fav]);LS.set('sub',st.sub)};
+
+function cables(){
+  $('cables').innerHTML=S.map((s,i)=>{
+    const all=C.filter(c=>c.s===i),k=all.filter(c=>st.known.has(c.id)).length,p=Math.round(k/all.length*100);
+    return `<button class="cab${st.sub===i?' on':''}" data-s="${i}" style="--wc:${s.c}" aria-label="${s.n} ${k}/${all.length} 암기">
+      <span class="nm">${s.n}<small>${s.e} · ${k}/${all.length}개</small></span>
+      <span class="wire"><span class="ins"></span><span class="core" style="width:${p===0?0:Math.max(p,4)}%"></span></span>
+      <span class="pct">${p}%</span></button>`}).join('');
+}
+function chips(){
+  const tot=C.length,k=C.filter(c=>st.known.has(c.id)).length;
+  $('chips').innerHTML=`<button class="chip" data-s="-1" aria-pressed="${st.sub===-1}">전체 ${k}/${tot}</button>`+
+    S.map((s,i)=>`<button class="chip" data-s="${i}" style="--wc:${s.c}" aria-pressed="${st.sub===i}"><i></i>${s.n}</button>`).join('');
+}
+function list(){
+  const q=st.q.trim().toLowerCase();
+  return C.filter(c=>(st.sub<0||c.s===st.sub)&&(!q||c.txt.includes(q))&&(!st.star||st.fav.has(c.id))&&(!st.unk||!st.known.has(c.id))&&(!st.hot||c.h>=3));
+}
+function cardHTML(c){
+  const s=S[c.s],k=st.known.has(c.id),f=st.fav.has(c.id);
+  return `<article class="card${k?' known':''}" style="--wc:${s.c}">
+    <div class="meta"><i></i>${s.n}${c.h>=3?'<span class="hot">빈출</span>':''}</div>
+    <h3>${c.t}</h3><div class="f">${c.f}</div><p class="d">${c.d}</p>
+    ${c.m?`<p class="tip"><b>암기</b> ${c.m}</p>`:''}
+    <div class="act"><button class="k" data-k="${c.id}" aria-pressed="${k}">${k?'외웠어요 ✓':'외웠어요'}</button>
+    <button class="s" data-f="${c.id}" aria-pressed="${f}">${f?'★ 즐겨찾기':'☆ 즐겨찾기'}</button></div></article>`;
+}
+function note(){
+  const L=list();
+  $('cnt').textContent=`${L.length}개 카드`;
+  $('note').innerHTML=L.length?L.map(cardHTML).join(''):'<p class="empty">조건에 맞는 카드가 없어요. 필터를 풀어 보세요.</p>';
+}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function buildDeck(){
+  const L=list(),un=shuffle(L.filter(c=>!st.known.has(c.id))),kn=shuffle(L.filter(c=>st.known.has(c.id)));
+  st.deck=[...un,...kn].map(c=>c.id);st.qi=0;st.open=false;
+}
+function quiz(){
+  const n=st.deck.length;
+  $('cnt').textContent=`${n}개 카드`;
+  if(!n){$('quiz').innerHTML='<p class="empty">조건에 맞는 카드가 없어요.</p>';return}
+  if(st.qi>=n){
+    const k=st.deck.filter(id=>st.known.has(id)).length;
+    $('quiz').innerHTML=`<div class="qc" style="justify-content:center;text-align:center"><h2>한 바퀴 완료</h2><p class="d">이 묶음 ${n}개 중 ${k}개를 외웠어요.</p><div class="qbtn" style="width:100%"><button id="qAgain">다시 섞기</button><button class="yes" id="qUnk">못 외운 것만</button></div></div>`;return;
+  }
+  const c=C[st.deck[st.qi]],s=S[c.s];
+  $('quiz').innerHTML=`<p class="qprog">${st.qi+1} / ${n} · 외운 카드 ${st.deck.filter(id=>st.known.has(id)).length}</p>
+  <div class="qc" style="--wc:${s.c}"><div class="meta"><i></i>${s.n}${c.h>=3?'<span class="hot">빈출</span>':''}</div>
+   <h2>${c.t}</h2>
+   ${st.open?`<div class="f">${c.f}</div><p class="d">${c.d}</p>${c.m?`<p class="tip"><b>암기</b> ${c.m}</p>`:''}`:'<button class="cover" id="qOpen">공식을 떠올린 뒤 눌러서 확인 (Space)</button>'}
+  </div>
+  <div class="qbtn"><button id="qNo">몰라요 · 다시</button><button class="yes" id="qYes">알아요</button></div>`;
+}
+function render(){cables();chips();if(st.mode==='note'){$('note').hidden=false;$('quiz').hidden=true;note()}else{$('note').hidden=true;$('quiz').hidden=false;quiz()}}
+function refilter(){if(st.mode==='quiz')buildDeck();render()}
+function answer(yes){
+  const id=st.deck[st.qi];
+  if(yes)st.known.add(id);else{st.known.delete(id);if(st.deck.length-st.qi>3)st.deck.splice(Math.min(st.qi+4,st.deck.length),0,id)}
+  save();st.qi++;st.open=false;render();
+}
+function setSub(s){st.sub=s;save();refilter()}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.s!=null){setSub(+b.dataset.s);return}
+  if(b.dataset.k!=null){const id=+b.dataset.k;st.known.has(id)?st.known.delete(id):st.known.add(id);save();render();return}
+  if(b.dataset.f!=null){const id=+b.dataset.f;st.fav.has(id)?st.fav.delete(id):st.fav.add(id);save();render();return}
+  switch(b.id){
+    case 'mNote':case 'mQuiz':st.mode=b.id==='mNote'?'note':'quiz';$('mNote').setAttribute('aria-pressed',st.mode==='note');$('mQuiz').setAttribute('aria-pressed',st.mode==='quiz');if(st.mode==='quiz')buildDeck();render();{const y=$('cables').getBoundingClientRect().bottom+scrollY;if(scrollY>y)scrollTo(0,y)}break;
+    case 'qOpen':st.open=true;render();break;
+    case 'qYes':answer(true);break;
+    case 'qNo':answer(false);break;
+    case 'qAgain':buildDeck();render();break;
+    case 'qUnk':$('oUnk').checked=true;st.unk=true;buildDeck();render();break;
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(st.mode!=='quiz'||e.target.tagName==='INPUT')return;
+  if(e.code==='Space'){e.preventDefault();if(!st.open&&$('qOpen')){st.open=true;render()}}
+  else if(e.key==='ArrowRight'&&$('qYes'))answer(true);
+  else if(e.key==='ArrowLeft'&&$('qNo'))answer(false);
+});
+$('q').addEventListener('input',e=>{st.q=e.target.value;refilter()});
+[['oStar','star'],['oUnk','unk'],['oHot','hot']].forEach(([id,k])=>$(id).addEventListener('change',e=>{st[k]=e.target.checked;refilter()}));
+
+const exam=$('exam');
+function dday(){
+  const v=exam.value;if(!v){$('dd').textContent='D-?';return}
+  const t=new Date();t.setHours(0,0,0,0);const d=Math.round((new Date(v+'T00:00:00')-t)/864e5);
+  $('dd').textContent=d>0?`D-${d}`:d===0?'D-Day':`D+${-d}`;
+}
+exam.value=LS.get('exam','');
+exam.addEventListener('change',()=>{LS.set('exam',exam.value);dday()});
+dday();render();
+}
+</script>
+</body>
+</html>
