@@ -88,6 +88,17 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .qbtn{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(100%,680px)}
 .qbtn button{min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-weight:700;font-size:16px}
 .qbtn .yes{background:var(--cu);border-color:var(--cu);color:#fff}
+.oxq{font:700 clamp(21px,3.4vw,27px)/1.45 "IBM Plex Sans KR",sans-serif;margin:0;letter-spacing:-.01em;flex:1}
+.ox{grid-template-columns:1fr 1fr}
+.ox button{min-height:84px;font:700 44px/1 "IBM Plex Sans KR",sans-serif;border-radius:16px}
+.ox .o{color:#1f5fbf}.ox .x{color:#d2452c}
+.ox button.pick{outline:3px solid currentColor;outline-offset:-3px}
+.ox button:disabled{cursor:default;opacity:.55}.ox button.ans{opacity:1;background:var(--panel)}
+.verdict{display:flex;align-items:center;gap:10px;font:700 18px "IBM Plex Sans KR",sans-serif}
+.verdict.ok{color:#1f8a4c}.verdict.ng{color:#d2452c}
+.verdict span{font-weight:500;color:var(--mute);font-size:15px}
+.next{width:min(100%,680px);min-height:52px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);font-weight:700;font-size:16px}
+.score{font:700 64px/1 "IBM Plex Sans KR",sans-serif;color:var(--cu);font-variant-numeric:tabular-nums}
 .qprog{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}
 .info{border-top:1px solid var(--line);padding-block:28px 40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px 32px;font-size:15px}
 .info h4{margin:0 0 6px;font:700 16px "IBM Plex Sans KR",sans-serif}
@@ -120,15 +131,16 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     <div class="seg" role="group" aria-label="보기 방식">
       <button id="mNote" aria-pressed="true">노트</button>
       <button id="mQuiz" aria-pressed="false">암기카드</button>
+      <button id="mOx" aria-pressed="false">OX 문제</button>
     </div>
   </div>
 </div></nav>
 
 <main class="band"><div class="wrap">
   <div class="opts">
-    <label><input type="checkbox" id="oStar"> 즐겨찾기만</label>
-    <label><input type="checkbox" id="oUnk"> 못 외운 것만</label>
-    <label><input type="checkbox" id="oHot"> 빈출만</label>
+    <label id="lStar"><input type="checkbox" id="oStar"> 즐겨찾기만</label>
+    <label><input type="checkbox" id="oUnk"> <span id="lUnk">못 외운 것만</span></label>
+    <label id="lHot"><input type="checkbox" id="oHot"> 빈출만</label>
     <span id="cnt"></span>
   </div>
   <section id="note" class="grid"></section>
@@ -138,7 +150,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 <footer class="band"><div class="wrap info">
   <div><h4>필기 합격 기준</h4><p>과목당 20문항, 총 100문항(CBT). 과목별 40점 이상이면서 전 과목 평균 60점 이상이면 합격입니다. 한 과목이라도 40점 미만이면 과락.</p></div>
   <div><h4>과목 전략</h4><ul><li>전기설비기술기준(KEC): 숫자 암기형이라 점수 올리기 가장 쉬움</li><li>회로·제어: 계산 문제 비중이 커서 공식 + 반복 풀이</li><li>전기자기학: 과락 1순위, 개념 위주로 최소 40점 확보</li></ul></div>
-  <div><h4>사용법</h4><p>노트에서 읽고, 암기카드로 가리고 떠올려 보세요. "알아요"를 누르면 외운 카드로 표시되고, 기록은 이 브라우저에 저장됩니다.</p><p class="small" style="margin-top:8px">규정 수치는 KEC(한국전기설비규정) 기준 요약입니다. 개정 사항은 최신 규정집으로 확인하세요.</p></div>
+  <div><h4>사용법</h4><p>노트에서 읽고, 암기카드로 가리고 떠올려 보세요. OX 문제는 기출에 자주 나오는 포인트를 참·거짓으로 확인하고, 틀린 문제만 모아 다시 풀 수 있습니다. "알아요"를 누르면 외운 카드로 표시되고, 기록은 이 브라우저에 저장됩니다.</p><p class="small" style="margin-top:8px">규정 수치는 KEC(한국전기설비규정) 기준 요약입니다. 개정 사항은 최신 규정집으로 확인하세요.</p></div>
 </div></footer>
 
 <script>
@@ -273,12 +285,102 @@ const RAW=[
 [4,'발전소 울타리·담',`높이 2m 이상 , 지표면과 하단 간격 0.15m 이하`,'충전부까지 거리 합계: 35kV 이하 5m, 160kV 이하 6m, 160kV 초과는 6m + 10kV마다 0.12m.','',2],
 [4,'고압·특고압 기계기구 높이',`고압: 지표상 4.5m (시가지 외 4m) , 특고압: 5m`,'울타리·담 등을 시설하면 높이 제한 없이 시설 가능.','',2]
 ];
+
+// [subject, statement, answer, explanation]
+const OXR=[
+[0,'점전하에 의한 전계의 세기는 거리에 반비례한다.',0,'전계는 거리의 제곱에 반비례(E = Q/4πε₀r²). 거리에 반비례하는 것은 전위.'],
+[0,'무한평면 전하에 의한 전계의 세기는 거리와 무관하다.',1,'E = σ/2ε₀ 로 거리 r이 없다.'],
+[0,'정전 상태에서 도체 내부의 전계는 0이다.',1,'전하는 도체 표면에만 분포하고 내부 전계는 0, 도체 전체가 등전위.'],
+[0,'도체 표면의 전하는 곡률반지름이 큰 곳에 많이 모인다.',0,'뾰족한 곳, 즉 곡률반지름이 작은 곳에 전하밀도가 크다.'],
+[0,'유전체 경계면에서 전계의 법선성분은 연속이다.',0,'전계는 접선성분이 연속, 전속밀도는 법선성분이 연속.'],
+[0,'접지된 무한평면 도체 앞의 점전하에는 항상 흡인력이 작용한다.',1,'영상전하 −Q가 생기므로 F = −Q²/(16πε₀d²), 흡인력.'],
+[0,'자극은 N극이나 S극만 단독으로 존재할 수 있다.',0,'div B = 0. 자속선은 항상 폐곡선이라 단독 자극은 없다.'],
+[0,'무한장 솔레노이드 외부의 자계는 0이다.',1,'내부는 H = n₀I로 균일, 외부는 0.'],
+[0,'평행한 두 도선에 같은 방향 전류가 흐르면 반발력이 작용한다.',0,'같은 방향이면 흡인력, 반대 방향이면 반발력.'],
+[0,'플레밍의 왼손 법칙은 발전기의 원리이다.',0,'왼손은 전동기(전자력), 오른손은 발전기(유기기전력).'],
+[0,'진공의 고유임피던스는 약 377Ω이다.',1,'η₀ = √(μ₀/ε₀) = 120π ≈ 377Ω.'],
+[0,'주파수가 높을수록 표피효과는 작아진다.',0,'δ = 1/√(πfμσ). 주파수가 높으면 침투깊이가 얕아져 표피효과가 커진다.'],
+[0,'변위전류는 도체 내부에서만 흐른다.',0,'변위전류는 전속밀도의 시간 변화로 유전체(공간)에서 흐른다.'],
+[0,'자기인덕턴스는 코일 권수의 제곱에 비례한다.',1,'L = μSN²/l.'],
+[0,'전자파에서 전계와 자계는 90°의 위상차를 갖는다.',0,'전계와 자계는 동상이고, 방향이 서로 수직이다.'],
+[0,'강자성체의 비투자율은 1보다 매우 크다.',1,'철, 니켈, 코발트 등은 μs ≫ 1. 반자성체는 μs < 1.'],
+[1,'페란티 현상의 주된 원인은 선로의 정전용량이다.',1,'무부하 시 진상 충전전류 때문에 수전단 전압이 송전단보다 높아진다.'],
+[1,'페란티 현상 방지를 위해 직렬콘덴서를 설치한다.',0,'분로리액터를 설치한다. 직렬콘덴서는 선로 리액턴스 보상용.'],
+[1,'복도체를 사용하면 선로의 인덕턴스가 증가한다.',0,'복도체는 인덕턴스 감소, 정전용량 증가.'],
+[1,'같은 전력·역률에서 송전전압을 2배로 하면 전력손실은 1/4이 된다.',1,'전력손실은 전압의 제곱에 반비례.'],
+[1,'직접접지방식은 1선 지락 시 건전상 전압 상승이 가장 크다.',0,'직접접지는 건전상 전압 상승이 가장 작다. 대신 지락전류와 유도장해가 크다.'],
+[1,'소호리액터 접지는 대지정전용량과의 병렬공진을 이용한다.',1,'ωL = 1/(3ωCs)로 공진시켜 지락전류를 최소로 한다.'],
+[1,'부등률은 항상 1보다 작다.',0,'부등률 = 개별 최대수용전력의 합 / 합성 최대수용전력 ≥ 1.'],
+[1,'전선의 이도는 경간의 제곱에 비례한다.',1,'D = WS²/8T.'],
+[1,'3상 단락 사고 시에는 정상분 전류만 흐른다.',1,'평형 고장이므로 영상·역상분이 없다.'],
+[1,'1선 지락 사고 시에는 영상분 전류가 존재하지 않는다.',0,'1선 지락은 영상·정상·역상분이 모두 존재하고 I₀ = I₁ = I₂.'],
+[1,'연가의 목적에는 선로정수 평형이 포함된다.',1,'선로정수 평형, 통신선 유도장해 감소, 직렬공진 방지.'],
+[1,'전력용 콘덴서의 직렬리액터는 제3고조파 제거가 목적이다.',0,'제5고조파 제거가 목적. 제3고조파는 변압기 Δ결선으로 제거.'],
+[1,'비율차동계전기는 변압기 내부고장 보호에 사용된다.',1,'1·2차 전류 차이로 내부고장을 검출한다.'],
+[1,'코로나 임계전압은 기압이 낮을수록 높아진다.',0,'기압이 낮으면 상대공기밀도 δ가 작아져 임계전압이 낮아진다(코로나 발생 쉬움).'],
+[1,'SF₆ 가스는 무색·무취·무독성이다.',1,'불연성이며 절연내력과 소호능력이 우수하다.'],
+[1,'수력발전 출력은 유량과 유효낙차의 곱에 비례한다.',1,'P = 9.8QHη [kW].'],
+[1,'재열 사이클은 터빈 도중의 증기를 일부 뽑아 급수를 가열한다.',0,'그것은 재생 사이클. 재열 사이클은 터빈 도중 증기를 보일러에서 다시 가열한다.'],
+[2,'직류기 파권의 병렬회로수는 극수와 같다.',0,'파권은 항상 a = 2. 극수와 같은 것은 중권(a = p).'],
+[2,'직권전동기는 무부하로 운전하면 위험하다.',1,'무부하 시 속도가 위험하게 상승하므로 벨트 운전도 금지.'],
+[2,'전기자 반작용 대책으로 가장 효과적인 것은 보상권선이다.',1,'보상권선이 가장 효과적이고, 보극은 정류 개선에도 쓰인다.'],
+[2,'변압기는 철손과 동손이 같을 때 최대효율이 된다.',1,'부하율 m = √(Pi/Pc)에서 최대효율.'],
+[2,'V결선 변압기의 이용률은 57.7%이다.',0,'이용률은 86.6%(√3/2). 57.7%(1/√3)는 Δ결선 대비 출력비.'],
+[2,'Δ-Δ 변압기와 Δ-Y 변압기는 병렬운전이 가능하다.',0,'위상변위가 달라 병렬운전 불가.'],
+[2,'유도전동기의 2차 효율은 1 − s이다.',1,'2차 입력 : 2차 동손 : 출력 = 1 : s : 1 − s.'],
+[2,'비례추이를 이용하면 최대토크를 키울 수 있다.',0,'2차 저항을 바꿔도 최대토크는 변하지 않고, 최대토크가 나는 슬립만 바뀐다.'],
+[2,'Y-Δ 기동 시 기동전류는 전전압 기동의 1/√3로 줄어든다.',0,'기동전류와 기동토크 모두 1/3.'],
+[2,'단락비가 큰 동기기는 전압변동률이 작고 안정도가 높다.',1,'동기임피던스가 작기 때문. 대신 기계가 크고 효율이 낮다.'],
+[2,'동기발전기 병렬운전 시 기전력의 크기가 다르면 무효순환전류가 흐른다.',1,'위상이 다르면 유효순환전류(동기화전류)가 흐른다.'],
+[2,'동기발전기에서 지상 전류에 의한 전기자 반작용은 증자작용이다.',0,'발전기 기준 지상은 감자, 진상은 증자 작용.'],
+[2,'동기전동기를 과여자로 운전하면 진상 역률이 된다.',1,'콘덴서처럼 동작 → 동기조상기로 활용.'],
+[2,'동기기의 난조를 방지하기 위해 제동권선을 설치한다.',1,'제동권선은 난조 방지와 동기전동기 기동에 쓰인다.'],
+[2,'3상 전파정류의 맥동률은 단상 전파정류보다 작다.',1,'단상반파 121%, 단상전파 48%, 3상반파 17%, 3상전파 4%.'],
+[2,'전압이 일정할 때 주파수가 높아지면 변압기 철손은 증가한다.',0,'자속밀도가 주파수에 반비례해 줄어 히스테리시스손이 감소하므로 철손은 감소한다.'],
+[3,'정현파의 파고율은 √2이다.',1,'파고율 = 최대값/실효값 = √2 ≈ 1.414.'],
+[3,'구형파의 파형률은 1.11이다.',0,'구형파는 파고율, 파형률 모두 1. 1.11은 정현파의 파형률.'],
+[3,'RLC 직렬공진 시 임피던스는 최대가 된다.',0,'직렬공진은 임피던스 최소(= R), 전류 최대. 병렬공진은 임피던스 최대.'],
+[3,'중첩의 원리를 적용할 때 전류원은 단락한다.',0,'전압원은 단락, 전류원은 개방.'],
+[3,'평형 Y결선에서 선간전압은 상전압보다 30° 앞선다.',1,'Vl = √3Vp ∠30°.'],
+[3,'평형 Δ부하를 등가 Y부하로 변환하면 임피던스는 3배가 된다.',0,'Δ → Y는 1/3배, Y → Δ는 3배.'],
+[3,'2전력계법에서 한 전력계의 지시가 0이면 역률은 0.5이다.',1,'W₂ = 0을 역률 식에 넣으면 cosθ = 0.5.'],
+[3,'비정현파에서 전력은 서로 다른 차수의 고조파끼리도 발생한다.',0,'같은 차수의 전압·전류 사이에서만 유효전력이 생긴다.'],
+[3,'4단자 정수 사이에는 AD − BC = 1의 관계가 있다.',1,'가역 회로망에서 성립.'],
+[3,'무왜형 선로의 조건은 RL = CG이다.',0,'무왜형 조건은 RC = LG (R/L = G/C).'],
+[3,'RL 직렬회로의 시정수는 RL이다.',0,'RL 회로 τ = L/R, RC 회로 τ = RC.'],
+[3,'최종값 정리는 lim(s→0) sF(s)이다.',1,'초기값 정리는 lim(s→∞) sF(s).'],
+[3,'1형 제어계는 단위계단 입력에 대한 정상편차가 0이다.',1,'1형은 Kp = ∞ 이므로 계단 입력 편차 0, 램프 입력은 1/Kv.'],
+[3,'감쇠비 ζ가 1보다 크면 부족제동이다.',0,'ζ > 1 과제동, ζ = 1 임계제동, 0 < ζ < 1 부족제동.'],
+[3,'루스 표 제1열의 부호변화 횟수는 우반평면 근의 수와 같다.',1,'부호변화가 없으면 안정.'],
+[3,'근궤적은 영점에서 출발하여 극점에서 끝난다.',0,'극점에서 출발하여 영점에서 끝난다.'],
+[3,'미분 제어는 잔류편차를 제거한다.',0,'잔류편차 제거는 적분(I) 제어. 미분은 속응성 향상, 오버슈트 억제.'],
+[3,'이산시간계는 z평면 단위원 내부에 극이 있으면 안정하다.',1,'s평면 좌반면이 z평면 단위원 내부에 대응.'],
+[4,'저압은 교류 1kV 이하, 직류 1.5kV 이하이다.',1,'고압은 그 초과 7kV 이하, 특고압은 7kV 초과.'],
+[4,'특고압은 7kV 이상이다.',0,'7kV "초과". 7kV는 고압에 포함.'],
+[4,'중성선(N)의 식별 색상은 청색이다.',1,'L1 갈색, L2 흑색, L3 회색, N 청색, PE 녹색-노란색.'],
+[4,'L3 상의 식별 색상은 흑색이다.',0,'L3는 회색. 흑색은 L2.'],
+[4,'접지극은 지하 0.75m 이상의 깊이에 매설한다.',1,'접지도체는 지하 0.75m부터 지표상 2m까지 몰드·관으로 보호.'],
+[4,'TN-C 계통은 중성선과 보호도체를 겸용한다.',1,'C = Combined, PEN 도체 사용. TN-S는 분리.'],
+[4,'TT 계통에서 설비의 노출도전부는 전원의 접지점에 연결한다.',0,'TT는 전원 접지와 별도로 노출도전부를 대지에 직접 접지. 전원 접지점 연결은 TN.'],
+[4,'인체감전보호용 누전차단기는 정격감도전류 30mA, 동작시간 0.03초 이하이다.',1,'KEC 인체감전보호용 기준.'],
+[4,'최대사용전압 7kV 이하 전로의 절연내력 시험전압은 최대사용전압의 1.25배이다.',0,'7kV 이하는 1.5배(최저 500V). 1.25배는 7kV 초과 60kV 이하.'],
+[4,'절연내력 시험은 시험전압을 연속 10분간 가하여 견뎌야 한다.',1,'전로와 대지 사이에 연속 10분.'],
+[4,'저압 가공전선이 도로를 횡단하는 경우 높이는 지표상 5m 이상이다.',0,'도로 횡단은 6m 이상. 5m는 기타 장소.'],
+[4,'가공전선이 철도를 횡단하는 경우 높이는 레일면상 6.5m 이상이다.',1,'저압·고압·특고압 공통.'],
+[4,'경동선을 사용하는 가공전선의 안전율은 2.5 이상이다.',0,'경동선·내열동합금선은 2.2 이상, 그 밖의 전선은 2.5 이상.'],
+[4,'전장 15m 이하인 지지물은 전장의 1/6 이상을 땅에 묻는다.',1,'15m 초과는 2.5m 이상.'],
+[4,'저압으로 수전하는 수용가의 조명 설비 전압강하는 3% 이하로 한다.',1,'기타 설비는 5%. 고압 이상 수전은 조명 6%, 기타 8%.'],
+[4,'SELV·PELV 전로의 절연저항은 0.5MΩ 이상이어야 한다.',1,'시험전압 DC 250V. FELV·500V 이하는 1.0MΩ.'],
+[4,'발전소 울타리·담의 높이는 1.5m 이상이다.',0,'2m 이상, 지표면과 하단 사이 간격은 0.15m 이하.'],
+[4,'철탑의 표준경간은 600m 이하이다.',1,'목주·A종 150m, B종 250m, 철탑 600m.']
+];
+const OX=OXR.map((r,i)=>({id:i,s:r[0],q:r[1],a:!!r[2],e:r[3],txt:(r[1]+' '+r[3]).toLowerCase()}));
 const C=RAW.map((r,i)=>({id:i,s:r[0],t:r[1],f:r[2],d:r[3],m:r[4],h:r[5],txt:(r[1]+' '+r[3]+' '+r[4]+' '+r[2].replace(/<[^>]+>/g,'')).toLowerCase()}));
 
 const LS={get(k,d){try{const v=localStorage.getItem('eeq-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('eeq-'+k,JSON.stringify(v))}catch(e){}}};
-const st={sub:LS.get('sub',-1),mode:'note',q:'',star:false,unk:false,hot:false,known:new Set(LS.get('known',[])),fav:new Set(LS.get('fav',[])),deck:[],qi:0,open:false};
+const st={sub:LS.get('sub',-1),mode:'note',q:'',star:false,unk:false,hot:false,known:new Set(LS.get('known',[])),fav:new Set(LS.get('fav',[])),deck:[],qi:0,open:false,oxR:LS.get('oxR',{}),ox:{deck:[],i:0,pick:null,ok:0,ng:0}};
 const $=id=>document.getElementById(id);
-const save=()=>{LS.set('known',[...st.known]);LS.set('fav',[...st.fav]);LS.set('sub',st.sub)};
+const save=()=>{LS.set('oxR',st.oxR);LS.set('known',[...st.known]);LS.set('fav',[...st.fav]);LS.set('sub',st.sub)};
 
 function cables(){
   $('cables').innerHTML=S.map((s,i)=>{
@@ -332,8 +434,42 @@ function quiz(){
   </div>
   <div class="qbtn"><button id="qNo">몰라요 · 다시</button><button class="yes" id="qYes">알아요</button></div>`;
 }
-function render(){cables();chips();if(st.mode==='note'){$('note').hidden=false;$('quiz').hidden=true;note()}else{$('note').hidden=true;$('quiz').hidden=false;quiz()}}
-function refilter(){if(st.mode==='quiz')buildDeck();render()}
+function oxBuild(){
+  const q=st.q.trim().toLowerCase();
+  st.ox={deck:shuffle(OX.filter(o=>(st.sub<0||o.s===st.sub)&&(!q||o.txt.includes(q))&&(!st.unk||st.oxR[o.id]===0)).map(o=>o.id)),i:0,pick:null,ok:0,ng:0};
+}
+function oxView(){
+  const X=st.ox,n=X.deck.length;
+  $('cnt').textContent=`${n}문제 · 지금까지 틀린 문제 ${Object.values(st.oxR).filter(v=>v===0).length}개`;
+  if(!n){$('quiz').innerHTML=`<p class="empty">${st.unk?'틀린 문제가 없어요. 잘하고 있어요!':'조건에 맞는 문제가 없어요.'}</p>`;return}
+  if(X.i>=n){
+    const p=Math.round(X.ok/n*100);
+    $('quiz').innerHTML=`<div class="qc" style="justify-content:center;text-align:center;align-items:center"><p class="d">${n}문제 중 ${X.ok}개 정답</p><div class="score">${p}점</div><p class="d">${p>=60?'합격선(60점) 이상이에요.':'과락 기준은 40점, 합격 평균은 60점이에요. 틀린 문제를 다시 풀어 보세요.'}</p><div class="qbtn" style="width:100%"><button id="oxAgain">다시 풀기</button><button class="yes" id="oxWrong">틀린 문제만</button></div></div>`;return;
+  }
+  const o=OX[X.deck[X.i]],s=S[o.s],P=X.pick,done=P!==null,right=done&&P===o.a;
+  const cls=v=>(done&&v===P?' pick':'')+(done&&v===o.a?' ans':'');
+  $('quiz').innerHTML=`<p class="qprog">${X.i+1} / ${n} · 정답 ${X.ok} · 오답 ${X.ng}</p>
+  <div class="qc" style="--wc:${s.c};min-height:300px"><div class="meta"><i></i>${s.n}</div>
+   <p class="oxq">${o.q}</p>
+   ${done?`<div class="verdict ${right?'ok':'ng'}">${right?'정답':'오답'} <span>정답은 ${o.a?'O':'X'}</span></div><p class="d">${o.e}</p>`:''}
+  </div>
+  <div class="qbtn ox"><button class="o${cls(true)}" id="oxO" ${done?'disabled':''} aria-label="맞다">O</button><button class="x${cls(false)}" id="oxX" ${done?'disabled':''} aria-label="틀리다">X</button></div>
+  ${done?`<button class="next" id="oxNext">${X.i+1<n?'다음 문제 (Enter)':'결과 보기'}</button>`:''}`;
+}
+function oxPick(v){
+  const X=st.ox;if(X.pick!==null||X.i>=X.deck.length)return;
+  const o=OX[X.deck[X.i]];X.pick=v;
+  if(v===o.a){X.ok++;st.oxR[o.id]=1}else{X.ng++;st.oxR[o.id]=0}
+  save();render();
+}
+function oxNext(){if(st.ox.pick===null)return;st.ox.i++;st.ox.pick=null;render()}
+function render(){
+  cables();chips();
+  const ox=st.mode==='ox';
+  $('lStar').hidden=ox;$('lHot').hidden=ox;$('lUnk').textContent=ox?'틀린 문제만':'못 외운 것만';
+  if(st.mode==='note'){$('note').hidden=false;$('quiz').hidden=true;note()}else{$('note').hidden=true;$('quiz').hidden=false;ox?oxView():quiz()}
+}
+function refilter(){if(st.mode==='quiz')buildDeck();if(st.mode==='ox')oxBuild();render()}
 function answer(yes){
   const id=st.deck[st.qi];
   if(yes)st.known.add(id);else{st.known.delete(id);if(st.deck.length-st.qi>3)st.deck.splice(Math.min(st.qi+4,st.deck.length),0,id)}
@@ -347,16 +483,23 @@ document.addEventListener('click',e=>{
   if(b.dataset.k!=null){const id=+b.dataset.k;st.known.has(id)?st.known.delete(id):st.known.add(id);save();render();return}
   if(b.dataset.f!=null){const id=+b.dataset.f;st.fav.has(id)?st.fav.delete(id):st.fav.add(id);save();render();return}
   switch(b.id){
-    case 'mNote':case 'mQuiz':st.mode=b.id==='mNote'?'note':'quiz';$('mNote').setAttribute('aria-pressed',st.mode==='note');$('mQuiz').setAttribute('aria-pressed',st.mode==='quiz');if(st.mode==='quiz')buildDeck();render();{const y=$('cables').getBoundingClientRect().bottom+scrollY;if(scrollY>y)scrollTo(0,y)}break;
+    case 'mNote':case 'mQuiz':case 'mOx':st.mode={mNote:'note',mQuiz:'quiz',mOx:'ox'}[b.id];['mNote','mQuiz','mOx'].forEach(k=>$(k).setAttribute('aria-pressed',k===b.id));refilter();{const y=$('cables').getBoundingClientRect().bottom+scrollY;if(scrollY>y)scrollTo(0,y)}break;
     case 'qOpen':st.open=true;render();break;
     case 'qYes':answer(true);break;
     case 'qNo':answer(false);break;
     case 'qAgain':buildDeck();render();break;
+    case 'oxO':oxPick(true);break;
+    case 'oxX':oxPick(false);break;
+    case 'oxNext':oxNext();break;
+    case 'oxAgain':oxBuild();render();break;
+    case 'oxWrong':$('oUnk').checked=true;st.unk=true;oxBuild();render();break;
     case 'qUnk':$('oUnk').checked=true;st.unk=true;buildDeck();render();break;
   }
 });
 document.addEventListener('keydown',e=>{
-  if(st.mode!=='quiz'||e.target.tagName==='INPUT')return;
+  if(e.target.tagName==='INPUT')return;
+  if(st.mode==='ox'){const k=e.key.toLowerCase();if(k==='o')oxPick(true);else if(k==='x')oxPick(false);else if(e.key==='Enter'||e.key==='ArrowRight')oxNext();return}
+  if(st.mode!=='quiz')return;
   if(e.code==='Space'){e.preventDefault();if(!st.open&&$('qOpen')){st.open=true;render()}}
   else if(e.key==='ArrowRight'&&$('qYes'))answer(true);
   else if(e.key==='ArrowLeft'&&$('qNo'))answer(false);
